@@ -245,8 +245,20 @@
     }
     .polaroid-card {
       position: relative;
+      height: 300px;
       transform: rotate(var(--tilt, 0deg));
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    @media (min-width: 640px) {
+      .polaroid-card {
+        height: 320px;
+      }
+    }
+    .wish-text,
+    .guest-wish-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .polaroid-card:hover {
       transform: rotate(0deg) translateY(-6px) scale(1.025);
@@ -1356,7 +1368,7 @@
                     <div title="${sticker.label}" class="w-12 h-12 rounded-xl bg-obsidian-950/20 border border-white/15 flex items-center justify-center text-2xl shrink-0 select-none">${sticker.icon}</div>
                   </div>
                 </div>
-                <p class="text-base leading-relaxed px-1 break-words flex-1 ${theme.quoteClass}">“${escapeHtml(w.wish)}”</p>
+                <p class="wish-text text-base leading-relaxed px-1 break-words flex-1 min-h-0 overflow-hidden ${theme.quoteClass}">“${escapeHtml(w.wish)}”</p>
                 <div class="flex items-center justify-between px-1 pt-2 border-t border-current/10">
                   <span class="text-[11px] font-mono ${w.attendance === 'attending' ? 'text-emerald-400' : theme.metaClass}">
                     ${w.attendance === 'attending' ? '● Sẽ tham dự 20/12' : '○ Gửi từ xa'}
@@ -1376,6 +1388,10 @@
         grid.querySelectorAll('.polaroid-like-btn').forEach((btn) => {
           btn.addEventListener('click', () => toggleLike(btn.dataset.likeId));
         });
+
+        grid.querySelectorAll('.wish-text').forEach((wishEl) => {
+          fitWishText(wishEl);
+        });
       }
 
       // ---------- GUEST DIRECTORY & WISH VIEWER MODAL ----------
@@ -1383,6 +1399,28 @@
       const guestSearchInput = document.getElementById('guestSearchInput');
       let guestListFilter = 'all';
       let expandedWishIds = new Set();
+
+      function fitWishText(wishEl) {
+        if (!wishEl) return;
+        const maxSize = 16;
+        const minSize = 9;
+        let size = maxSize;
+        wishEl.style.fontSize = `${size}px`;
+        wishEl.style.lineHeight = '1.55';
+
+        while (size > minSize &&
+          (wishEl.scrollHeight > wishEl.clientHeight ||
+            wishEl.scrollWidth > wishEl.clientWidth)) {
+          size -= 0.5;
+          wishEl.style.fontSize = `${size}px`;
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        window.requestAnimationFrame(() => {
+          document.querySelectorAll('.wish-text').forEach(fitWishText);
+        });
+      });
 
       function renderGuestListModal() {
         const grid = document.getElementById('guestListGrid');
@@ -1434,7 +1472,7 @@
 
                 ${
                   isOpen
-                    ? `<div class="mt-3 pt-2.5 border-t border-slate-800/80 text-xs text-slate-200 leading-relaxed break-words">“${escapeHtml(w.wish)}”</div>`
+                    ? `<div class="guest-wish-text mt-3 pt-2.5 border-t border-slate-800/80 text-xs text-slate-200 leading-relaxed break-words">“${escapeHtml(w.wish)}”</div>`
                     : ''
                 }
               </div>
